@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Waymarks</title>
+    <meta name="description" content="Human-readable waymarks for Martin tiles." />
+    <script type="module">(function(){const e=document.createElement("link").relList;if(e&&e.supports&&e.supports("modulepreload"))return;for(const n of document.querySelectorAll('link[rel="modulepreload"]'))r(n);new MutationObserver(n=>{for(const o of n)if(o.type==="childList")for(const l of o.addedNodes)l.tagName==="LINK"&&l.rel==="modulepreload"&&r(l)}).observe(document,{childList:!0,subtree:!0});function s(n){const o={};return n.integrity&&(o.integrity=n.integrity),n.referrerPolicy&&(o.referrerPolicy=n.referrerPolicy),n.crossOrigin==="use-credentials"?o.credentials="include":n.crossOrigin==="anonymous"?o.credentials="omit":o.credentials="same-origin",o}function r(n){if(n.ep)return;n.ep=!0;const o=s(n);fetch(n.href,o)}})();const $="https://tunnel.optgeo.org",P="martin",M="",O="",R=document.querySelector("#app");R.innerHTML=`
+  <header>
+    <div>
+      <h1>Waymarks</h1>
+      <p>Human interface to Martin’s /catalog.</p>
+    </div>
+    <div class="controls">
+      <div class="control">
+        <label for="baseInput">Base URL</label>
+        <input id="baseInput" type="text" placeholder="https://tunnel.optgeo.org" />
+      </div>
+      <div class="control">
+        <label for="prefixInput">Prefix</label>
+        <input id="prefixInput" type="text" placeholder="martin" />
+      </div>
+      <div class="control">
+        <label for="searchInput">Search</label>
+        <input id="searchInput" type="text" placeholder="id / name / description" />
+      </div>
+      <div class="control">
+        <label for="typeFilter">Type</label>
+        <select id="typeFilter">
+          <option value="all">All</option>
+          <option value="vector">Vector</option>
+          <option value="raster">Raster</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="control">
+        <label>&nbsp;</label>
+        <button id="reloadBtn">Reload</button>
+      </div>
+    </div>
+    <div class="status" id="statusLine">Idle</div>
+  </header>
+  <main>
+    <section>
+      <h2>Tiles</h2>
+      <div id="tilesGrid" class="grid"></div>
+    </section>
+    <section>
+      <h2>Styles</h2>
+      <div id="stylesGrid" class="grid"></div>
+    </section>
+  </main>
+  <footer>Waymarks · controlled visibility for distributed tiles</footer>
+`;const L=document.querySelector("#baseInput"),E=document.querySelector("#prefixInput"),g=document.querySelector("#searchInput"),b=document.querySelector("#typeFilter"),q=document.querySelector("#reloadBtn"),H=document.querySelector("#statusLine"),f=document.querySelector("#tilesGrid"),h=document.querySelector("#stylesGrid"),B=localStorage.getItem("waymarks.base")||M||$,A=localStorage.getItem("waymarks.prefix")||O||P,_=()=>{const t=window.location.hash.replace(/^#/,"");if(!t)return{};const e=new URLSearchParams(t);return{base:e.get("base_url")||"",prefix:e.get("prefix")||"",search:e.get("search")||"",type:e.get("type")||""}},j=({base:t,prefix:e,search:s,type:r})=>{const n=new URLSearchParams;n.set("base_url",t),n.set("prefix",e),s&&n.set("search",s),r&&n.set("type",r);const o=n.toString();window.location.hash=o?`#${o}`:""},x=_();L.value=x.base||B;E.value=x.prefix||A;g.value=x.search||"";b.value=x.type||"all";const U=(t="")=>{const e=t.toLowerCase();return e.includes("application/x-protobuf")?"vector":e.startsWith("image/")?"raster":"other"},w=(t,e,s)=>{const r=t.replace(/\/$/,""),n=e.replace(/^\//,"").replace(/\/$/,""),o=s.replace(/^\//,"");return n?`${r}/${n}/${o}`:`${r}/${o}`},k=(t,e,s)=>w(t,e,s),G=(t,e,s)=>w(t,e,`${s}/{z}/{x}/{y}`),V=(t,e,s)=>w(t,e,`style/${s}`),N=async t=>{try{return await navigator.clipboard.writeText(t),!0}catch{return prompt("Copy to clipboard:",t),!1}},I=(t,e="")=>{H.textContent=t,H.className=`status ${e}`.trim()},W=(t,e,s)=>{if(f.innerHTML="",!t.length){f.innerHTML='<div class="empty">No tiles found.</div>';return}t.forEach(({id:r,data:n})=>{const o=document.createElement("article");o.className="card compact";const l=k(e,s,r),p=G(e,s,r),a=n.content_type||"",c=U(a),i=document.createElement("div");i.className="card-header";const u=document.createElement("h3");u.textContent=r;const d=document.createElement("span");d.className="tag",d.textContent=c,i.append(u,d);const T=document.createElement("div");T.className="copy-row";const m=document.createElement("button");m.className="secondary",m.textContent="Copy TileJSON URL",m.addEventListener("click",()=>N(l)),T.append(m);const C=document.createElement("div");C.className="copy-row";const y=document.createElement("button");y.className="secondary",y.textContent="Copy Template",y.addEventListener("click",()=>N(p)),C.append(y),o.append(i,T,C),f.appendChild(o)})},D=(t,e,s)=>{if(h.innerHTML="",!t.length){h.innerHTML='<div class="empty">No styles found.</div>';return}t.forEach(({id:r,data:n})=>{const o=document.createElement("article");o.className="card";const l=document.createElement("h3");l.textContent=r;const p=document.createElement("div");p.className="meta",p.innerHTML=`
+      <div><strong>Path</strong> ${n.path||"—"}</div>
+    `;const a=V(e,s,r),c=document.createElement("div");c.className="url-row",c.innerHTML=`
+      <div class="meta"><strong>Style URL</strong></div>
+      <code>${a}</code>
+    `;const i=document.createElement("div");i.className="copy-row";const u=document.createElement("button");u.className="secondary",u.textContent="Copy Style URL",u.addEventListener("click",()=>N(a));const d=document.createElement("a");d.href=a,d.target="_blank",d.rel="noopener",d.textContent="Open",i.append(u,d),o.append(l,p,c,i),h.appendChild(o)})};let v=null;const F=()=>{if(!v)return;const t=L.value.trim()||$,e=E.value.trim()||P,s=Object.entries(v.tiles||{}).map(([a,c])=>({id:a,data:c})),r=Object.entries(v.styles||{}).map(([a,c])=>({id:a,data:c})),n=g.value.trim().toLowerCase(),o=b.value,l=s.filter(({id:a,data:c})=>n?[a,c.name,c.description].some(i=>(i||"").toLowerCase().includes(n)):!0).filter(({data:a})=>o==="all"?!0:U(a.content_type)===o).sort((a,c)=>a.id.localeCompare(c.id)),p=r.filter(({id:a,data:c})=>n?[a,c.path].some(i=>(i||"").toLowerCase().includes(n)):!0).sort((a,c)=>a.id.localeCompare(c.id));W(l,t,e),D(p,t,e),I(`Loaded ${l.length} tiles, ${p.length} styles`,"good"),j({base:t,prefix:e,search:g.value.trim(),type:b.value})},S=async()=>{const t=L.value.trim()||$,e=E.value.trim()||P;localStorage.setItem("waymarks.base",t),localStorage.setItem("waymarks.prefix",e);const s=w(t,e,"catalog");I(`Loading ${s} ...`);try{const r=await fetch(s,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error(`HTTP ${r.status}`);v=await r.json(),F()}catch(r){console.error(r),f.innerHTML='<div class="empty">Failed to load catalog.</div>',h.innerHTML='<div class="empty">Failed to load catalog.</div>',I(`Failed to load catalog: ${r.message}`,"bad")}};q.addEventListener("click",S);g.addEventListener("input",F);b.addEventListener("change",F);L.addEventListener("change",S);E.addEventListener("change",S);S();
+</script>
+    <style>:root{color-scheme:light dark;--bg: #0b0f14;--panel: #111827;--card: #0f172a;--text: #e5e7eb;--muted: #94a3b8;--accent: #38bdf8;--accent-strong: #0ea5e9;--border: rgba(148, 163, 184, .2);--good: #22c55e;--warn: #f59e0b;--bad: #ef4444;font-family:Inter,Noto Sans JP,system-ui,-apple-system,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 20% 0%,#1e293b,var(--bg));color:var(--text);min-height:100vh}a{color:var(--accent);text-decoration:none}a:hover{color:var(--accent-strong)}header{padding:32px 24px 12px;display:grid;gap:12px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#0f172ae6,#0f172a99);position:sticky;top:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:10}header h1{margin:0;font-size:28px;letter-spacing:.04em}header p{margin:0;color:var(--muted);max-width:900px}.controls{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:end}.control{display:grid;gap:6px}.control label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}input[type=text],select{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px}button{background:var(--accent);border:none;color:#031117;font-weight:600;padding:10px 14px;border-radius:10px;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 10px 30px #0ea5e940}button:hover{transform:translateY(-1px)}button.secondary{background:transparent;color:var(--text);border:1px solid var(--border);box-shadow:none}main{padding:24px;display:grid;gap:32px}section{display:grid;gap:16px}section h2{margin:0;font-size:18px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;gap:10px;min-height:180px}.card.compact{min-height:unset;gap:8px}.card h3{margin:0;font-size:18px}.card-header{display:flex;align-items:center;justify-content:space-between;gap:12px}.meta{display:grid;gap:6px;font-size:13px;color:var(--muted)}.meta strong{color:var(--text)}.url-row{display:grid;gap:8px}.url-row code{background:#94a3b81f;border:1px solid var(--border);padding:8px 10px;border-radius:8px;font-size:12px;word-break:break-all}.copy-row{display:flex;gap:8px;flex-wrap:wrap}.tag{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.status{font-size:12px;color:var(--muted)}.status.good{color:var(--good)}.status.bad{color:var(--bad)}.empty{border:1px dashed var(--border);border-radius:14px;padding:20px;color:var(--muted);text-align:center}footer{color:var(--muted);font-size:12px;text-align:center;padding:32px 16px 40px}
+</style>
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
